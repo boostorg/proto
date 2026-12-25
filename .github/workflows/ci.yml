@@ -257,6 +257,7 @@ jobs:
             cxxstd: "14,17,20,latest"
             addrmd: 32,64
             os: windows-2025
+            llvm: 22.1.8
           - toolset: gcc
             cxxstd: "11,14,17,2a"
             addrmd: 64
@@ -288,6 +289,14 @@ jobs:
           python tools/boostdep/depinst/depinst.py -I examples --git_args "--jobs 3" %LIBRARY%
           cmd /c bootstrap
           b2 -d0 headers
+
+      - name: Install LLVM
+        # The MSVC standard library of the windows-2025 image requires a newer Clang than the one on the image
+        if: matrix.llvm
+        shell: cmd
+        run: |
+          choco upgrade llvm --version=${{matrix.llvm}} --allow-downgrade -y --no-progress || exit /b 1
+          "C:\Program Files\LLVM\bin\clang-cl.exe" --version
 
       - name: Run tests
         shell: cmd
